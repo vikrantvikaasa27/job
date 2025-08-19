@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Job Matching Platform{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h2 mb-1">Dashboard</h1>
+            <p class="text-muted mb-0">Welcome back, {{ current_user.name }}!</p>
+        </div>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadJDModal">
+            <i data-feather="plus" class="me-2"></i>Upload Job Description
+        </button>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="stat-card">
+                <div class="stat-icon bg-primary">
+                    <i data-feather="briefcase"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number">{{ total_jds }}</h3>
+                    <p class="stat-label">Job Descriptions</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="stat-card">
+                <div class="stat-icon bg-success">
+                    <i data-feather="file-text"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number">{{ total_resumes }}</h3>
+                    <p class="stat-label">Resumes Uploaded</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="stat-card">
+                <div class="stat-icon bg-info">
+                    <i data-feather="target"></i>
+                </div>
+                <div class="stat-content">
+                    <h3 class="stat-number">{{ total_matches }}</h3>
+                    <p class="stat-label">Total Matches</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Job Descriptions Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i data-feather="list" class="me-2"></i>Job Descriptions
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if job_descriptions %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>JD Title</th>
+                            <th>Short Description</th>
+                            <th>Date Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for jd in job_descriptions %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ jd.title }}</div>
+                            </td>
+                            <td>
+                                <div class="text-truncate" style="max-width: 300px;">
+                                    {{ jd.short_description }}
+                                </div>
+                            </td>
+                            <td>
+                                <span class="text-muted">
+                                    {{ jd.created_at.strftime('%b %d, %Y') }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('job_detail', job_id=jd.id) }}" 
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i data-feather="eye" class="me-1"></i>View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i data-feather="briefcase"></i>
+                </div>
+                <h6 class="empty-state-title">No Job Descriptions Yet</h6>
+                <p class="empty-state-text">Start by uploading your first job description to begin matching candidates.</p>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadJDModal">
+                    <i data-feather="plus" class="me-2"></i>Upload Job Description
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Upload JD Modal -->
+<div class="modal fade" id="uploadJDModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i data-feather="plus" class="me-2"></i>Upload Job Description
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('upload_jd') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Job Title</label>
+                        <input type="text" class="form-control" id="title" name="title" 
+                               placeholder="e.g., Senior Java Developer" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="short_description" class="form-label">Short Description</label>
+                        <input type="text" class="form-control" id="short_description" name="short_description" 
+                               placeholder="Brief one-line description" maxlength="500" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Full Job Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="8" 
+                                  placeholder="Enter the complete job description..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i data-feather="upload" class="me-2"></i>Upload JD
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

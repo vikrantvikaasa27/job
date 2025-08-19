@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}{{ job_description.title }} - Job Matching Platform{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+            <li class="breadcrumb-item active">{{ job_description.title }}</li>
+        </ol>
+    </nav>
+
+    <!-- Job Description -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h4 class="card-title mb-1">{{ job_description.title }}</h4>
+                    <p class="text-muted mb-0">
+                        Created on {{ job_description.created_at.strftime('%B %d, %Y') }}
+                    </p>
+                </div>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadResumeModal">
+                    <i data-feather="upload" class="me-2"></i>Upload Resume
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="job-description-content">
+                {{ job_description.description | replace('\n', '<br>') | safe }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Matched Resumes -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i data-feather="users" class="me-2"></i>Matched Resumes
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if matches %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Resume Title</th>
+                            <th>Match Score</th>
+                            <th>Status</th>
+                            <th>Upload Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for match in matches %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ match.resume.title }}</div>
+                                <small class="text-muted">{{ match.resume.filename }}</small>
+                            </td>
+                            <td>
+                                <div class="match-score">
+                                    <span class="score-badge score-{{ 'high' if match.score >= 7 else 'medium' if match.score >= 5 else 'low' }}">
+                                        {{ match.score }}/10
+                                    </span>
+                                </div>
+                            </td>
+                            <td>
+                                <form method="POST" action="{{ url_for('update_match_status', match_id=match.id) }}" 
+                                      class="d-inline" onchange="this.submit()">
+                                    <select name="status" class="form-select form-select-sm status-select">
+                                        <option value="Pending" {% if match.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                        <option value="Accepted" {% if match.status == 'Accepted' %}selected{% endif %}>Accepted</option>
+                                        <option value="Rejected" {% if match.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                                    </select>
+                                </form>
+                            </td>
+                            <td>
+                                <span class="text-muted">
+                                    {{ match.created_at.strftime('%b %d, %Y') }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('resume_history', resume_id=match.resume.id) }}" 
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i data-feather="eye" class="me-1"></i>View History
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i data-feather="file-text"></i>
+                </div>
+                <h6 class="empty-state-title">No Resumes Uploaded Yet</h6>
+                <p class="empty-state-text">Upload resumes to start matching candidates against this job description.</p>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadResumeModal">
+                    <i data-feather="upload" class="me-2"></i>Upload Resume
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Upload Resume Modal -->
+<div class="modal fade" id="uploadResumeModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i data-feather="upload" class="me-2"></i>Upload & Process Resume
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('upload_resume', job_id=job_description.id) }}" 
+                  enctype="multipart/form-data" id="resumeUploadForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <!-- Left Panel: Resume Upload -->
+                        <div class="col-md-6">
+                            <h6 class="mb-3">
+                                <i data-feather="file" class="me-2"></i>Resume Upload
+                            </h6>
+                            
+                            <div class="mb-3">
+                                <label for="resume_title" class="form-label">Resume Title</label>
+                                <input type="text" class="form-control" id="resume_title" name="resume_title" 
+                                       placeholder="e.g., John Doe - Software Engineer">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="resume" class="form-label">Resume File</label>
+                                <div class="file-upload-area" id="fileUploadArea">
+                                    <input type="file" class="form-control" id="resume" name="resume" 
+                                           accept=".txt,.pdf,.doc,.docx" required>
+                                    <div class="file-upload-text">
+                                        <i data-feather="upload-cloud" class="mb-2"></i>
+                                        <p>Click to browse or drag and drop</p>
+                                        <small class="text-muted">Supports: PDF, DOC, DOCX, TXT</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right Panel: Processing Display -->
+                        <div class="col-md-6">
+                            <h6 class="mb-3">
+                                <i data-feather="activity" class="me-2"></i>Processing Status
+                            </h6>
+                            
+                            <div id="processingStatus" class="processing-panel">
+                                <div class="processing-step pending" id="step1">
+                                    <div class="step-icon">
+                                        <i data-feather="upload"></i>
+                                    </div>
+                                    <div class="step-content">
+                                        <div class="step-title">File Upload</div>
+                                        <div class="step-description">Waiting for file selection...</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="processing-step pending" id="step2">
+                                    <div class="step-icon">
+                                        <i data-feather="file-text"></i>
+                                    </div>
+                                    <div class="step-content">
+                                        <div class="step-title">Text Extraction</div>
+                                        <div class="step-description">Ready to process...</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="processing-step pending" id="step3">
+                                    <div class="step-icon">
+                                        <i data-feather="cpu"></i>
+                                    </div>
+                                    <div class="step-content">
+                                        <div class="step-title">AI Analysis</div>
+                                        <div class="step-description">Ready to analyze...</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="processing-step pending" id="step4">
+                                    <div class="step-icon">
+                                        <i data-feather="target"></i>
+                                    </div>
+                                    <div class="step-content">
+                                        <div class="step-title">Match Calculation</div>
+                                        <div class="step-description">Ready to calculate score...</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="processBtn">
+                        <i data-feather="play" class="me-2"></i>Process Resume
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('resume');
+    const titleInput = document.getElementById('resume_title');
+    const form = document.getElementById('resumeUploadForm');
+    const processingStatus = document.getElementById('processingStatus');
+    
+    // Update title when file is selected
+    fileInput.addEventListener('change', function(e) {
+        if (e.target.files.length > 0) {
+            const fileName = e.target.files[0].name;
+            if (!titleInput.value) {
+                titleInput.value = fileName.replace(/\.[^/.]+$/, ""); // Remove extension
+            }
+            
+            // Update step 1
+            updateStep('step1', 'active', 'File selected: ' + fileName);
+        }
+    });
+    
+    // Simulate processing when form is submitted
+    form.addEventListener('submit', function(e) {
+        const processBtn = document.getElementById('processBtn');
+        processBtn.disabled = true;
+        processBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing...';
+        
+        // Simulate processing steps
+        simulateProcessing();
+    });
+    
+    function updateStep(stepId, status, description) {
+        const step = document.getElementById(stepId);
+        step.className = 'processing-step ' + status;
+        const desc = step.querySelector('.step-description');
+        if (desc) desc.textContent = description;
+    }
+    
+    function simulateProcessing() {
+        setTimeout(() => updateStep('step1', 'completed', 'File uploaded successfully'), 500);
+        setTimeout(() => updateStep('step2', 'active', 'Extracting text content...'), 1000);
+        setTimeout(() => updateStep('step2', 'completed', 'Text extracted successfully'), 2000);
+        setTimeout(() => updateStep('step3', 'active', 'Running AI analysis...'), 2500);
+        setTimeout(() => updateStep('step3', 'completed', 'Skills and experience analyzed'), 4000);
+        setTimeout(() => updateStep('step4', 'active', 'Calculating match score...'), 4500);
+        setTimeout(() => updateStep('step4', 'completed', 'Match score calculated'), 5500);
+    }
+});
+</script>
+{% endblock %}

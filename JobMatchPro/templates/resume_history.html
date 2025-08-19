@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}{{ resume.title }} - Resume History{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+            <li class="breadcrumb-item active">Resume History</li>
+        </ol>
+    </nav>
+
+    <!-- Resume Info -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <div class="d-flex align-items-center">
+                <div class="resume-icon me-3">
+                    <i data-feather="file-text"></i>
+                </div>
+                <div>
+                    <h4 class="card-title mb-1">{{ resume.title }}</h4>
+                    <p class="text-muted mb-0">
+                        <i data-feather="calendar" class="me-1"></i>
+                        Uploaded on {{ resume.uploaded_at.strftime('%B %d, %Y at %I:%M %p') }}
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="resume-detail">
+                        <strong>Filename:</strong> {{ resume.filename }}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="resume-detail">
+                        <strong>Total Matches:</strong> {{ matches|length }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Match History -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">
+                <i data-feather="activity" class="me-2"></i>Match History
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if matches %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Job Description</th>
+                            <th>Match Score</th>
+                            <th>Status</th>
+                            <th>Match Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for match in matches %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ match.job_description.title }}</div>
+                                <div class="text-muted small text-truncate" style="max-width: 300px;">
+                                    {{ match.job_description.short_description }}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="match-score">
+                                    <span class="score-badge score-{{ 'high' if match.score >= 7 else 'medium' if match.score >= 5 else 'low' }}">
+                                        {{ match.score }}/10
+                                    </span>
+                                    <div class="score-bar">
+                                        <div class="score-fill" style="width: {{ (match.score / 10) * 100 }}%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if match.status == 'Accepted' else 'danger' if match.status == 'Rejected' else 'warning' }}">
+                                    {{ match.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="text-muted">
+                                    {{ match.created_at.strftime('%b %d, %Y') }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('job_detail', job_id=match.job_description.id) }}" 
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i data-feather="eye" class="me-1"></i>View Job
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Summary Statistics -->
+            <div class="mt-4">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="stat-item">
+                            <div class="stat-value text-success">
+                                {{ matches | selectattr('status', 'equalto', 'Accepted') | list | length }}
+                            </div>
+                            <div class="stat-label">Accepted</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-item">
+                            <div class="stat-value text-danger">
+                                {{ matches | selectattr('status', 'equalto', 'Rejected') | list | length }}
+                            </div>
+                            <div class="stat-label">Rejected</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-item">
+                            <div class="stat-value text-warning">
+                                {{ matches | selectattr('status', 'equalto', 'Pending') | list | length }}
+                            </div>
+                            <div class="stat-label">Pending</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i data-feather="activity"></i>
+                </div>
+                <h6 class="empty-state-title">No Match History</h6>
+                <p class="empty-state-text">This resume hasn't been matched against any job descriptions yet.</p>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+                    <i data-feather="arrow-left" class="me-2"></i>Back to Dashboard
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

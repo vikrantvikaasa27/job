@@ -1,0 +1,107 @@
+Task: Build a Flask web application for a Job Description Matching App with the following pages and UI requirements:
+
+1. Flask Setup
+Use Flask framework with Jinja2 templating.
+
+Structure:
+
+text
+app.py
+/templates
+   base.html (layout)
+   login.html
+   register.html
+   dashboard.html
+   job_detail.html
+   resume_history.html
+/static
+   /css (custom styling with Bootstrap or Tailwind)
+   /js (if needed)
+2. Authentication Pages
+Login Page (login.html):
+
+Inputs for email + password.
+
+Login button.
+
+Link to register page.
+
+Register Page (register.html):
+
+Inputs: name, email, password.
+
+Register button.
+
+Link back to login.
+
+Both should be clean, responsive, and Bootstrap-based.
+
+3. Dashboard (Home Page)
+Top Section:
+
+Show summary cards displaying:
+
+Total Matches Count
+
+Total Resumes Count
+
+Job Description Section:
+
+Place an Upload JD button above the table (to add new job descriptions).
+
+Below it, a table listing job descriptions with columns:
+
+JD Title (e.g., “Java Developer”)
+
+Short Description (1 line)
+
+Date of Creation
+
+View Button → navigates to Job Description Detail page.
+
+4. Job Description Detail Page
+At the top: show the full JD text.
+
+Below JD: Table of matched resumes with columns:
+
+Resume Title (file name)
+
+Match Score (out of 10)
+
+Status → Accepted/Rejected
+
+View Button → navigates to Resume Processing History.
+
+Near JD section:
+
+Upload/Process Resume button.
+
+On click, page splits:
+
+Left Panel: Resume upload (drag-and-drop or file input).
+
+Right Panel: Live processing display → show match scores/results in real time.
+
+5. Resume History Page
+Show selected resume results:
+
+Table of past JD matches, scores (out of 10), and small description of each attempt.
+
+6. Design Requirements
+Use Bootstrap 5 or Tailwind CSS for modern styling.
+
+Layout must be professional and minimal (SaaS dashboard style).
+
+Responsive (desktop + mobile).
+
+Consistent top navigation bar (Home / Logout).
+
+👉 Deliverables:
+
+Flask routes (app.py) with placeholders for logic.
+
+Jinja2 templates for each page (templates/*.html).
+
+HTML should have appealing UI → use Bootstrap cards, tables, and buttons with consistent styling.
+
+Include placeholder forms (upload JD, upload resume) that can later be connected to backend logic.
